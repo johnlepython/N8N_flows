@@ -1,0 +1,425 @@
+{
+  "name": "OLM_LinkedIn_Scrapp",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+      "url": "http://localhost:3000/content",
+      "sendBody": true,
+      "specifyBody": "json",
+      "jsonBody": "{\n  \"url\": \"https://www.linkedin.com/company/YOUR_COMPANY_ID/posts/\",\n  \"cookies\": [\n    {\n      \"name\": \"li_at\",\n      \"value\": \"YOUR_LINKEDIN_COOKIE_HERE\",\n      \"domain\": \".www.linkedin.com\"\n    }\n  ],\n  \"waitFor\": 5000\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -432,
+        -224
+      ],
+      "id": "6f282288-93da-431e-a80f-4587be7c399c",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "contenu_brut",
+              "cssSelector": ".update-components-text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        -224
+      ],
+      "id": "2c1c203b-4dca-4861-a985-b623d72e2f2b",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "jsCode": "// On récupère le texte brut du nœud précédent\nlet text = items[0].json.contenu_brut; \n\n// 1. On supprime les blocs d'URL de recherche hashtags [https://www.linkedin.com/search/...]\ntext = text.replace(/\\[https:\\/\\/www\\.linkedin\\.com\\/search\\/[^\\]]+\\]/g, '');\n\n// 2. On supprime le lien de l'activité LinkedIn [post id]\ntext = text.replace(/\\[\\/feed\\/update\\/[^\\]]+\\]/g, '');\n\n// 3. On nettoie les espaces en trop et on remplace les hashtag# par des #\ntext = text.replace(/hashtag#/g, '#');\n\n// 4. On s'assure que les retours à la ligne sont propres\ntext = text.trim();\n\nreturn [{ json: { texte_propre: text } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -224
+      ],
+      "id": "8357ec18-56e2-4cc1-b089-e8b174fbaffd",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. On récupère le HTML (adapte le nom du champ si besoin, ici 'data')\nconst html = $input.first().json.data || $input.first().json.body || \"\";\n\n// 2. On cherche toutes les URLs media LinkedIn\nconst regex = /https:\\/\\/media\\.licdn\\.com\\/dms\\/image\\/[^\\s\"']+/g;\nconst matches = html.match(regex) || [];\n\n// 3. On filtre pour garder la \"vraie\" image du post\n// On exclut les photos de profil (profile-) et les logos (company-)\n// On privilégie les images larges (shrink_1280 ou shrink_800)\nconst filteredImages = matches.filter(url => \n    !url.toLowerCase().includes('profile-') && \n    !url.toLowerCase().includes('company-') &&\n    !url.toLowerCase().includes('ghost-')\n);\n\n// 4. On prend la première qui reste (ou la toute première trouvée si le filtre est trop strict)\nconst bestImage = filteredImages.length > 0 ? filteredImages[0] : (matches[0] || null);\n\nreturn {\n  image_url: bestImage,\n  nombre_images_ignorees: matches.length - filteredImages.length,\n  texte_propre: $input.first().json.texte_propre // On fait suivre pour la suite\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -736,
+        160
+      ],
+      "id": "977d050a-8dcb-48f0-b8b9-4a2206ff7838",
+      "name": "Code in JavaScript1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "STATUS": "A TRAITER",
+            "IMG": "=",
+            "TXT_EN": "={{ $json.texte_propre }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "PUB_DATE",
+              "displayName": "PUB_DATE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PUB_TIME",
+              "displayName": "PUB_TIME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TXT_EN",
+              "displayName": "TXT_EN",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TXT_FR",
+              "displayName": "TXT_FR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "IMG",
+              "displayName": "IMG",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "STATUS",
+              "displayName": "STATUS",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1104,
+        -176
+      ],
+      "id": "8ba611d6-670e-497e-9689-16c825279aef",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 22
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        -224
+      ],
+      "id": "c8b2d82d-b85c-468e-a4fa-b14dbc5819c1",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        -176
+      ],
+      "id": "9f3de73b-4daf-4d80-a91d-78fba61db13b",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. On récupère les deux entrées\nconst archive = $input.all(0); \nconst nouveauxItems = $input.all(1);\n\nif (nouveauxItems.length === 0) return [];\n\nconst nouveauPost = nouveauxItems[0].json;\n\n// 2. Préparation du texte à vérifier (on force en String pour éviter les bugs)\nconst texteAVerifier = String(nouveauPost.texte_propre || \"\").trim();\n\n// 3. Comparaison sécurisée\nconst isDuplicate = archive.some(row => {\n    // On force la valeur de la cellule en texte, même si c'est un nombre ou du vide\n    const texteArchive = String(row.json[\"TXT_EN\"] || \"\").trim();\n    \n    // On ne compare que si les deux ne sont pas vides\n    if (texteAVerifier === \"\" || texteArchive === \"\") return false;\n    \n    return texteArchive === texteAVerifier;\n});\n\n// 4. Verdict\nif (isDuplicate) {\n    return []; // C'est un doublon\n}\n\nreturn [{ json: nouveauPost }]; // C'est nouveau"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -176
+      ],
+      "id": "3272a5b2-f08f-4a13-8ee8-6a961db0772d",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://localhost:3000/screenshot",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{ $json.image_url }}\",\n  \"options\": {\n    \"type\": \"jpeg\",\n    \"quality\": 90,\n    \"fullPage\": true\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -448,
+        176
+      ],
+      "id": "b9ed70be-03b3-432f-8372-bb0346ac6f15",
+      "name": "HTTP Request2",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "name": "=image_{{ $now.format('yyyy-MM-dd_HH-mm') }}.jpg",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "Linkedin",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        240,
+        -32
+      ],
+      "id": "44f25002-bc96-480f-9042-ab60704d6047",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_GOOGLE_DRIVE_CREDENTIAL_ID",
+          "name": "Google Drive Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/screenshot",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"https://www.linkedin.com/company/YOUR_COMPANY_ID/posts/?viewAsMember=true\",\n  \"viewport\": {\n    \"width\": 1200,\n    \"height\": 2000,\n    \"deviceScaleFactor\": 2\n  },\n  \"options\": {\n    \"type\": \"jpeg\",\n    \"quality\": 100,\n    \"clip\": {\n      \"x\": 325,\n      \"y\": 1050,\n      \"width\": 550,\n      \"height\": 700\n    }\n  },\n  \"gotoOptions\": {\n    \"waitUntil\": \"load\"\n  },\n  \"cookies\": [\n    {\n      \"name\": \"li_at\",\n      \"value\": \"YOUR_LINKEDIN_COOKIE_HERE\",\n      \"domain\": \".www.linkedin.com\"\n    }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        32,
+        -16
+      ],
+      "id": "88ebade2-001f-4d7c-9030-d63d993838be",
+      "name": "HTTP Request1",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        []
+      ]
+    },
+    "Upload file": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "WORKFLOW_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "WORKFLOW_ID",
+  "tags": []
+}

@@ -1,0 +1,607 @@
+{
+  "name": "Appointment_Reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9aadbd39-f402-4449-9496-82fb2b2d9b4f",
+      "name": "Schedule Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['E-mail'] }}",
+        "subject": "Deborah - Rappel RDV - Appointment Reminder.- תור תזכורת",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px;\">\n    <div style=\"text-align: center; margin-bottom: 20px;\">\n        <img src=\"https://www.jsdconsult.cloud/images/deborah.png\" alt=\"Deborah Salon\" width=\"120\">\n    </div>\n\n    <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n        <p>Bonjour <strong>{{ $json.Nom }}</strong>,</p>\n        <p>Petit rappel : nous vous attendons <strong>aujourd'hui</strong> au salon Deborah pour votre rendez-vous à <strong>{{ $json.RDV.toDateTime().setZone('Asia/Jerusalem').setLocale('fr').toFormat('HH:mm') }}</strong>.</p>\n        <p>📍 <strong>Adresse :</strong> <a href=\"https://www.google.com/maps/search/?api=1&query=Krauza+1+Netanya\" style=\"color: #007bff; text-decoration: none; font-weight: bold;\">Krauza 1, Netanya</a></p>\n        <p>À tout à l'heure !</p>\n    </div>\n\n    <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n        <p>Hello <strong>{{ $json.Nom }}</strong>,</p>\n        <p>Quick reminder: we are looking forward to seeing you <strong>today</strong> at Deborah salon for your appointment at <strong>{{ $json.RDV.toDateTime().setZone('Asia/Jerusalem').toFormat('h:mm a') }}</strong>.</p>\n        <p>📍 <strong>Address:</strong> <a href=\"https://www.google.com/maps/search/?api=1&query=Krauza+1+Netanya\" style=\"color: #007bff; text-decoration: none; font-weight: bold;\">Krauza 1, Netanya</a></p>\n        <p>See you soon!</p>\n    </div>\n\n    <div dir=\"rtl\" style=\"text-align: right; background-color: #f9f9f9; padding: 15px; border-radius: 8px;\">\n        <p>שלום <strong>{{ $json.Nom }}</strong>,</p>\n        <p>תזכורת קטנה: אנחנו מחכים לך <strong>היום</strong> במספרת דבורה לתור שנקבע לשעה <strong>{{ $json.RDV.toDateTime().setZone('Asia/Jerusalem').toFormat('HH:mm') }}</strong>.</p>\n        <p>📍 <strong>כתובת:</strong> <a href=\"https://www.google.com/maps/search/?api=1&query=Krauza+1+Netanya\" style=\"color: #007bff; text-decoration: none; font-weight: bold;\">קראוזה 1, נתניה</a></p>\n        <p>נתראה בקרוב!</p>\n    </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -80
+      ],
+      "id": "afc27ae4-338e-4aaf-a340-78e3d1ea1c6e",
+      "name": "Send a message",
+      "webhookId": "YOUR_GMAIL_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['E-mail'] }}",
+        "subject": "Deborah - Votre Avis compte - Your opinon metters - ",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px;\">\n  \n  <div style=\"text-align: center; margin-bottom: 20px;\">\n    <img src=\"https://www.jsdconsult.cloud/images/deborah.png\" alt=\"Deborah Salon\" width=\"120\">\n  </div>\n\n  <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n    <p>Bonjour <strong>{{ $json.Nom }}</strong>,</p>\n    <p>Merci de votre visite hier ! Nous espérons que vous avez apprécié votre moment au salon.</p>\n    <p>Pourriez-vous prendre 30 secondes pour nous laisser un avis sur Google ? Cela nous aide énormément :</p>\n    <p><a href=\"https://maps.app.goo.gl/FX9o1TDrQ9NbwYRq8\" style=\"background-color: #000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">Laisser un avis ★★★★★</a></p>\n  </div>\n\n  <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n    <p>Hello <strong>{{ $json.Nom }}</strong>,</p>\n    <p>Thank you for visiting us yesterday! We hope you enjoyed your experience.</p>\n    <p>Would you mind taking 30 seconds to leave us a review on Google? It means a lot to us:</p>\n    <p><a href=\"https://maps.app.goo.gl/FX9o1TDrQ9NbwYRq8\" style=\"background-color: #000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">Leave a review ★★★★★</a></p>\n  </div>\n\n  <div dir=\"rtl\" style=\"text-align: right; background-color: #f9f9f9; padding: 15px; border-radius: 8px;\">\n    <p>שלום <strong>{{ $json.Nom }}</strong>,</p>\n    <p>תודה שביקרת אצלנו אתמול! אנחנו מקווים שנהנית מהשירות.</p>\n    <p>נשמח מאוד אם תוכל/י להקדיש חצי דקה כדי להשאיר לנו ביקורת בגוגל. זה עוזר לנו מאוד:</p>\n    <p><a href=\"https://maps.app.goo.gl/FX9o1TDrQ9NbwYRq8\" style=\"background-color: #000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">דירוג בגוגל ★★★★★</a></p>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        112
+      ],
+      "id": "3c17fc9a-e71c-48cb-8574-da6fc96e697e",
+      "name": "Send a message1",
+      "webhookId": "YOUR_GMAIL_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "filterByFormula": "IS_SAME({RDV}, DATEADD(TODAY(), -1, 'days'), 'day')",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        112
+      ],
+      "id": "2058561b-03e9-4648-b2eb-49a05d4ab78c",
+      "name": "RDV veille",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "YOUR_AIRTABLE_CREDENTIAL_ID",
+          "name": "Airtable Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "authentication": "airtableOAuth2Api",
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "CRM",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
+        },
+        "table": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID/YOUR_AIRTABLE_TABLE_ID"
+        },
+        "filterByFormula": "IS_SAME({RDV}, TODAY(), 'day')",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "3dd73ba1-bf20-4179-b5a0-1b350bbd261d",
+      "name": "RDV jour",
+      "credentials": {
+        "airtableOAuth2Api": {
+          "id": "YOUR_AIRTABLE_CREDENTIAL_ID",
+          "name": "Airtable Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('RDV jour').item.json.Telephone }}",
+        "template": "rappel_rdv|fr",
+        "components": {
+          "component": [
+            {
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "text": "={{ $('RDV jour').item.json.Nom }}"
+                  },
+                  {
+                    "text": "={{ $('RDV jour').item.json.Prestation }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        -80
+      ],
+      "id": "6ac348c1-2328-4838-8685-0c704990c612",
+      "name": "Send template",
+      "webhookId": "YOUR_WHATSAPP_WEBHOOK_ID",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "YOUR_WHATSAPP_CREDENTIAL_ID",
+          "name": "WhatsApp Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('RDV veille').item.json.Telephone }}",
+        "template": "avis|fr"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        112
+      ],
+      "id": "49f3d12c-8d52-438e-8fc8-b74eb46e2cd9",
+      "name": "Send template1",
+      "webhookId": "YOUR_WHATSAPP_WEBHOOK_ID",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "YOUR_WHATSAPP_CREDENTIAL_ID",
+          "name": "WhatsApp Account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        448
+      ],
+      "id": "5d4cf598-35d2-488c-b33e-c604a647b189",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['E-mail'] }}",
+        "subject": "Deborah - Rappel RDV - Appointment Reminder.- תור תזכורת",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px;\">\n    <div style=\"text-align: center; margin-bottom: 20px;\">\n        <img src=\"https://www.jsdconsult.cloud/images/deborah.png\" alt=\"Deborah Salon\" width=\"120\">\n    </div>\n\n    <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n        <p>Bonjour <strong>{{ $json.Nom }}</strong>,</p>\n        <p>Petit rappel : nous vous attendons <strong>aujourd'hui</strong> au salon Deborah pour votre rendez-vous à <strong>{{ $json.RDV.toDateTime().setZone('Asia/Jerusalem').setLocale('fr').toFormat('HH:mm') }}</strong>.</p>\n        <p>📍 <strong>Adresse :</strong> <a href=\"https://www.google.com/maps/search/?api=1&query=Krauza+1+Netanya\" style=\"color: #007bff; text-decoration: none; font-weight: bold;\">Krauza 1, Netanya</a></p>\n        <p>À tout à l'heure !</p>\n    </div>\n\n    <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n        <p>Hello <strong>{{ $json.Nom }}</strong>,</p>\n        <p>Quick reminder: we are looking forward to seeing you <strong>today</strong> at Deborah salon for your appointment at <strong>{{ $json.RDV.toDateTime().setZone('Asia/Jerusalem').toFormat('h:mm a') }}</strong>.</p>\n        <p>📍 <strong>Address:</strong> <a href=\"https://www.google.com/maps/search/?api=1&query=Krauza+1+Netanya\" style=\"color: #007bff; text-decoration: none; font-weight: bold;\">Krauza 1, Netanya</a></p>\n        <p>See you soon!</p>\n    </div>\n\n    <div dir=\"rtl\" style=\"text-align: right; background-color: #f9f9f9; padding: 15px; border-radius: 8px;\">\n        <p>שלום <strong>{{ $json.Nom }}</strong>,</p>\n        <p>תזכורת קטנה: אנחנו מחכים לך <strong>היום</strong> במספרת דבורה לתור שנקבע לשעה <strong>{{ $json.RDV.toDateTime().setZone('Asia/Jerusalem').toFormat('HH:mm') }}</strong>.</p>\n        <p>📍 <strong>כתובת:</strong> <a href=\"https://www.google.com/maps/search/?api=1&query=Krauza+1+Netanya\" style=\"color: #007bff; text-decoration: none; font-weight: bold;\">קראוזה 1, נתניה</a></p>\n        <p>נתראה בקרוב!</p>\n    </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        368
+      ],
+      "id": "9e6146ba-3af8-462e-9cf5-3257c17a1b26",
+      "name": "Send a message2",
+      "webhookId": "YOUR_GMAIL_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['E-mail'] }}",
+        "subject": "Deborah - Votre Avis compte - Your opinon metters - ",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px;\">\n  \n  <div style=\"text-align: center; margin-bottom: 20px;\">\n    <img src=\"https://www.jsdconsult.cloud/images/deborah.png\" alt=\"Deborah Salon\" width=\"120\">\n  </div>\n\n  <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n    <p>Bonjour <strong>{{ $json.Nom }}</strong>,</p>\n    <p>Merci de votre visite hier ! Nous espérons que vous avez apprécié votre moment au salon.</p>\n    <p>Pourriez-vous prendre 30 secondes pour nous laisser un avis sur Google ? Cela nous aide énormément :</p>\n    <p><a href=\"https://maps.app.goo.gl/FX9o1TDrQ9NbwYRq8\" style=\"background-color: #000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">Laisser un avis ★★★★★</a></p>\n  </div>\n\n  <div style=\"margin-bottom: 20px; border-bottom: 1px dotted #ccc; padding-bottom: 15px;\">\n    <p>Hello <strong>{{ $json.Nom }}</strong>,</p>\n    <p>Thank you for visiting us yesterday! We hope you enjoyed your experience.</p>\n    <p>Would you mind taking 30 seconds to leave us a review on Google? It means a lot to us:</p>\n    <p><a href=\"https://maps.app.goo.gl/FX9o1TDrQ9NbwYRq8\" style=\"background-color: #000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">Leave a review ★★★★★</a></p>\n  </div>\n\n  <div dir=\"rtl\" style=\"text-align: right; background-color: #f9f9f9; padding: 15px; border-radius: 8px;\">\n    <p>שלום <strong>{{ $json.Nom }}</strong>,</p>\n    <p>תודה שביקרת אצלנו אתמול! אנחנו מקווים שנהנית מהשירות.</p>\n    <p>נשמח מאוד אם תוכל/י להקדיש חצי דקה כדי להשאיר לנו ביקורת בגוגל. זה עוזר לנו מאוד:</p>\n    <p><a href=\"https://maps.app.goo.gl/FX9o1TDrQ9NbwYRq8\" style=\"background-color: #000; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px;\">דירוג בגוגל ★★★★★</a></p>\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        832,
+        544
+      ],
+      "id": "89574ad5-4085-4261-bdc6-370ad6a5cc28",
+      "name": "Send a message3",
+      "webhookId": "YOUR_GMAIL_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('Filter').item.json.Telephone }}",
+        "template": "rappel_rdv|fr",
+        "components": {
+          "component": [
+            {
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "text": "={{ $('Filter').item.json.Nom }}"
+                  },
+                  {
+                    "text": "={{ $('Filter').item.json.Prestation }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        368
+      ],
+      "id": "2a2a8899-09ae-4f54-97d5-583abc85aa9c",
+      "name": "Send template2",
+      "webhookId": "YOUR_WHATSAPP_WEBHOOK_ID",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "YOUR_WHATSAPP_CREDENTIAL_ID",
+          "name": "WhatsApp Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('Filter1').item.json.Telephone }}",
+        "template": "avis|fr"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        544
+      ],
+      "id": "42a10f6c-7d22-4e24-82c8-388b8c6c1782",
+      "name": "Send template3",
+      "webhookId": "YOUR_WHATSAPP_WEBHOOK_ID",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "YOUR_WHATSAPP_CREDENTIAL_ID",
+          "name": "WhatsApp Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "projectId": "YOUR_NOCODB_PROJECT_ID",
+        "table": "YOUR_NOCODB_TABLE_ID",
+        "limit": 100,
+        "options": {
+          "where": "="
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        320,
+        368
+      ],
+      "id": "10e401f5-6650-41e6-b653-c353d76bb71f",
+      "name": "Get many rows",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "YOUR_NOCODB_CREDENTIAL_ID",
+          "name": "NocoDB Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "projectId": "YOUR_NOCODB_PROJECT_ID",
+        "table": "YOUR_NOCODB_TABLE_ID",
+        "limit": 100,
+        "options": {
+          "where": ""
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        320,
+        544
+      ],
+      "id": "9e8e0125-f573-457e-b0f4-f1bf0c323b22",
+      "name": "Get many rows1",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "YOUR_NOCODB_CREDENTIAL_ID",
+          "name": "NocoDB Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4a96eb06-3407-4efe-9446-c82134eeec1c",
+              "leftValue": "={{ $json.RDV }}",
+              "rightValue": "={{ $now.toFormat('yyyy-MM-dd') }}",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        368
+      ],
+      "id": "4770e103-e4e0-4ac9-a696-f9b0cb5fc71e",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e7bcab62-d85b-4c63-a1f1-5c2bce8a663b",
+              "leftValue": "={{ $json.RDV }}",
+              "rightValue": "={{ $now.minus({ days: 1 }).toFormat('yyyy-MM-dd') }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        528,
+        544
+      ],
+      "id": "6ae44193-8dbc-4894-843f-bb543f6dd418",
+      "name": "Filter1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RDV jour",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RDV veille",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RDV veille": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RDV jour": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Send template1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get many rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message2": {
+      "main": [
+        [
+          {
+            "node": "Send template2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message3": {
+      "main": [
+        [
+          {
+            "node": "Send template3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows1": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "WORKFLOW_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "WORKFLOW_ID",
+  "tags": []
+}

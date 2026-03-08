@@ -1,0 +1,564 @@
+{
+  "name": "Appointment_Booking_System",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dac658be-f494-41c2-98b8-e79c417c08ca",
+              "leftValue": "={{ $json.body.triggerEvent }}",
+              "rightValue": "PING",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2048,
+        800
+      ],
+      "id": "26bee697-7395-427a-93cd-6209795e5a40",
+      "name": "PING?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "dac658be-f494-41c2-98b8-e79c417c08ca",
+              "leftValue": "={{ $json.body.triggerEvent }}",
+              "rightValue": "BOOKING_CANCELLED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1856,
+        848
+      ],
+      "id": "2300f591-c893-4af8-a3a6-174363226dd8",
+      "name": "Cancellation"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cf2175c8-abce-40a4-8b30-d6c1bc2683b3",
+              "leftValue": "={{ $json.body.triggerEvent }}",
+              "rightValue": "BOOKING_RESCHEDULED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1552,
+        976
+      ],
+      "id": "8a5998c6-0863-4719-963e-edde80a62f7d",
+      "name": "New / Update ?11"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Master').item.json.body.payload.attendees[0].email }}",
+        "subject": "Salon - Annulation RDV - Appointment Cancelation - ",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px;\">\n  \n  <div style=\"text-align: center; margin-bottom: 20px;\">\n    <img src=\"https://example.com/images/logo.png\" alt=\"Salon Logo\" width=\"120\">\n  </div>\n\n  <div style=\"margin-bottom: 30px; border-bottom: 1px dotted #ccc; padding-bottom: 20px;\">\n    <p>Bonjour <strong>{{ $('Master').item.json.body.payload.responses.name.value }}/strong>,</p>\n    <p>Nous vous informons que votre rendez-vous au salon <strong>Beauty Salon</strong> a bien été <strong style=\"color: #d9534f;\">annulé</strong>.</p>\n    <p>Nous espérons vous revoir bientôt.</p>\n    <p>Cordialement,</p>\n  </div>\n\n  <div style=\"margin-bottom: 30px; border-bottom: 1px dotted #ccc; padding-bottom: 20px;\">\n    <p>Hello <strong>{{ $('Master').item.json.body.payload.responses.name.value }}</strong>,</p>\n    <p>We inform you that your appointment at <strong>Beauty Salon</strong> has been <strong style=\"color: #d9534f;\">cancelled</strong>.</p>\n    <p>We hope to see you again soon.</p>\n    <p>Best Regards,</p>\n  </div>\n\n  <div dir=\"rtl\" style=\"text-align: right; background-color: #fff5f5; padding: 15px; border: 1px solid #feb2b2; border-radius: 8px;\">\n    <p>שלום <strong>{{ $('Master').item.json.body.payload.responses.name.value }}</strong>,</p>\n    <p>אנחנו מעדכנים שהתור שלך ב<strong>המספרה</strong> <strong style=\"color: #d9534f;\">בוטל</strong> בהצלחה.</p>\n    <p>נשמח לראותך בהזדמנות אחרת.</p>\n    <p>בברכה,<br>צוות המספרה</p>\n  </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1536,
+        720
+      ],
+      "id": "b2ac826a-114e-4261-a619-d87486a5900e",
+      "name": "Annul RDV",
+      "webhookId": "YOUR_GMAIL_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('Master').item.json.body.payload.attendees[0].phoneNumber }}",
+        "template": "confirm_annulation|en"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -1328,
+        720
+      ],
+      "id": "46a3b8c9-7c13-4813-8d6a-ca1c7f1195b7",
+      "name": "Send template",
+      "webhookId": "YOUR_WHATSAPP_WEBHOOK_ID",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "YOUR_WHATSAPP_CREDENTIAL_ID",
+          "name": "WhatsApp Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "create",
+        "projectId": "YOUR_NOCODB_PROJECT_ID",
+        "table": "YOUR_NOCODB_TABLE_ID",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "Telephone",
+              "fieldValue": "={{ $('Master').item.json.body.payload.attendees[0].phoneNumber }}"
+            },
+            {
+              "fieldName": "Nom",
+              "fieldValue": "={{ $('Master').item.json.body.payload.attendees[0].name }}"
+            },
+            {
+              "fieldName": "E-mail",
+              "fieldValue": "={{ $('Master').item.json.body.payload.organizer.email }}"
+            },
+            {
+              "fieldName": "RDV",
+              "fieldValue": "={{ $('Master').item.json.body.payload.startTime }}"
+            },
+            {
+              "fieldName": "Prestation",
+              "fieldValue": "={{ $('Master').item.json.body.payload.responses.choice.value }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -1152,
+        1152
+      ],
+      "id": "b5223cc4-4449-4e11-b5df-ce087dd7808d",
+      "name": "Create a row",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "YOUR_NOCODB_CREDENTIAL_ID",
+          "name": "NocoDB Token"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1856,
+        656
+      ],
+      "id": "518b94ce-000e-477f-b6b9-c0644eb86d30",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "projectId": "YOUR_NOCODB_PROJECT_ID",
+        "table": "YOUR_NOCODB_TABLE_ID",
+        "returnAll": true,
+        "options": {
+          "where": "=(Telephone,eq,{{ $('Master').item.json.body.payload.attendees[0].phoneNumber }})"
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -1120,
+        720
+      ],
+      "id": "c9adfcf0-9ab4-4588-9ab8-f921a5fb2404",
+      "name": "Get many rows",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "YOUR_NOCODB_CREDENTIAL_ID",
+          "name": "NocoDB Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "projectId": "YOUR_NOCODB_PROJECT_ID",
+        "table": "YOUR_NOCODB_TABLE_ID",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "RDV"
+            },
+            {
+              "fieldName": "Id",
+              "fieldValue": "=\"{{ DateTime.fromMillis(0).toISO() }}\""
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -896,
+        720
+      ],
+      "id": "c160dcf9-00dd-472b-9333-41921d50e10c",
+      "name": "Update a row",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "YOUR_NOCODB_CREDENTIAL_ID",
+          "name": "NocoDB Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "YOUR_MASTER_WEBHOOK_ID",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2304,
+        800
+      ],
+      "id": "eec235b5-0dee-4740-8133-8f271e109329",
+      "name": "Master",
+      "webhookId": "YOUR_MASTER_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "update",
+        "projectId": "YOUR_NOCODB_PROJECT_ID",
+        "table": "YOUR_NOCODB_TABLE_ID",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldName": "RDV",
+              "fieldValue": "={{ $('Master').item.json.body.payload.startTime }}"
+            },
+            {
+              "fieldName": "Id",
+              "fieldValue": "={{ $json.Id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -1024,
+        960
+      ],
+      "id": "d672bce6-ee27-4c03-bdc7-b0fec963f476",
+      "name": "Update a row1",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "YOUR_NOCODB_CREDENTIAL_ID",
+          "name": "NocoDB Token"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "operation": "getAll",
+        "projectId": "YOUR_NOCODB_PROJECT_ID",
+        "table": "YOUR_NOCODB_TABLE_ID",
+        "returnAll": true,
+        "options": {
+          "where": "=(Telephone,eq,{{ $('Master').item.json.body.payload.attendees[0].phoneNumber }})"
+        }
+      },
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 3,
+      "position": [
+        -1232,
+        960
+      ],
+      "id": "93ea09fa-87ee-4c6b-bbf6-267cb7d01769",
+      "name": "Get many rows1",
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "YOUR_NOCODB_CREDENTIAL_ID",
+          "name": "NocoDB Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Master').item.json.body.payload.attendees[0].email }}",
+        "subject": "Salon - Confirmation RDV - Appointment Confirmation - ",
+        "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px;\">\n  \n  <div style=\"text-align: center; margin-bottom: 20px;\">\n    <img src=\"https://example.com/images/logo.png\" width=\"120\">\n  </div>\n\n  <div style=\"margin-bottom: 30px; border-bottom: 1px dotted #ccc; padding-bottom: 20px;\">\n    <p>Bonjour <strong>{{ $('Master').item.json.body.payload.attendees[0].name }}</strong>,</p>\n    <p>Nous vous confirmons votre rendez-vous au salon <strong>Beauty Salon</strong> le :<br>\n    <strong>{{ DateTime.fromISO($('Master').item.json.body.payload.startTime).setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm:ss') }}</strong></p>\n    <p><strong>Sujet :</strong> {{ $('Master').item.json.body.payload.responses.choice.value }}<br>\n    <strong>Lieu :</strong> 123 Main Street, City</p>\n    <p>Cordialement,</p>\n  </div>\n\n  <div style=\"margin-bottom: 30px; border-bottom: 1px dotted #ccc; padding-bottom: 20px;\">\n    <p>Hello <strong>{{ $('Master').item.json.body.payload.attendees[0].name }}</strong>,</p>\n    <p>We confirm your appointment at <strong>Beauty Salon</strong> on:<br>\n    <strong>{{ DateTime.fromISO($('Master').item.json.body.payload.startTime).setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm:ss') }}</strong></p>\n    <p><strong>Subject:</strong> {{ $('Master').item.json.body.payload.responses.choice.value }}<br>\n    <strong>Location:</strong> 123 Main Street, City</p>\n    <p>Best Regards,</p>\n  </div>\n\n  <div dir=\"rtl\" style=\"text-align: right; background-color: #f9f9f9; padding: 15px; border-radius: 8px;\">\n    <p>שלום <strong>{{ $('Master').item.json.body.payload.attendees[0].name }}</strong>,</p>\n    <p>אנחנו מאשרים את התור שלך ב<strong>המספרה</strong> בתאריך:<br>\n    <strong>{{ DateTime.fromISO($('Master').item.json.body.payload.startTime).setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm:ss') }}</strong></p>\n    <p><strong>נושא:</strong> {{ $('Master').item.json.body.payload.responses.choice.value }}<br>\n    <strong>כתובת:</strong> רחוב ראשי 123, עיר</p>\n    <p>בברכה,<br>צוות המספרה</p>\n  </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -736,
+        1168
+      ],
+      "id": "cd995765-8c8d-4812-8ba1-689d43a91677",
+      "name": "Confirm RDV1",
+      "webhookId": "YOUR_CONFIRM_WEBHOOK_ID",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_GMAIL_CREDENTIAL_ID",
+          "name": "Gmail Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "phoneNumberId": "YOUR_WHATSAPP_PHONE_NUMBER_ID",
+        "recipientPhoneNumber": "={{ $('Master').item.json.body.payload.attendees[0].phoneNumber }}",
+        "template": "confirm_rdv|fr",
+        "components": {
+          "component": [
+            {
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "text": "={{ DateTime.fromISO($('Master').item.json.body.payload.startTime).setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm:ss') }}"
+                  },
+                  {
+                    "text": "={{ $('Master').item.json.body.payload.responses.choice.value }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -608,
+        1168
+      ],
+      "id": "57a71a2e-156e-4f3a-836f-b5f0f091dc9b",
+      "name": "Send Confirmation1",
+      "webhookId": "YOUR_WHATSAPP_CONFIRMATION_WEBHOOK_ID",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "YOUR_WHATSAPP_CREDENTIAL_ID",
+          "name": "WhatsApp Account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "PING?": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Cancellation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancellation": {
+      "main": [
+        [
+          {
+            "node": "Annul RDV",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "New / Update ?11",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New / Update ?11": {
+      "main": [
+        [
+          {
+            "node": "Get many rows1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Annul RDV": {
+      "main": [
+        [
+          {
+            "node": "Send template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Confirm RDV1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send template": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Master": {
+      "main": [
+        [
+          {
+            "node": "PING?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row": {
+      "main": [
+        []
+      ]
+    },
+    "Update a row1": {
+      "main": [
+        [
+          {
+            "node": "Confirm RDV1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Get many rows1": {
+      "main": [
+        [
+          {
+            "node": "Update a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm RDV1": {
+      "main": [
+        [
+          {
+            "node": "Send Confirmation1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "WORKFLOW_VERSION_ID",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "WORKFLOW_ID",
+  "tags": []
+}
